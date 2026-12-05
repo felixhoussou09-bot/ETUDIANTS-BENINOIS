@@ -98,26 +98,17 @@ begin
   else update sessions set q_index=q_index+1, phase='reponses', turn_index=0, turn_started=now() where id=p_id; end if;
 end $$;
 
-create or replace function seance_state(p_id uuid) returns jsonb language plpgsql security definer set search_path=public as $$
+create function seance_state(p_id uuid) returns jsonb language plpgsql security definer set search_path=public as $$
 declare s sessions; g groups;
 begin
-  perform need_member(p_id);
-  select * into s from sessions where id=p_id;
-  select * into g from groups where id=s.group_id;
-  return jsonb_build_object(
-   's',to_jsonb(s),'admin',g.admin_id=auth.uid(),'me',auth.uid(),'groupe',g.nom,
-   'total_questions',(select count(*) from questions q where q.session_id=p_id),
+  perform need_member(p_id); select * into s from sessions where id=p_id; select * into g from groups where id=s.group_id;
+  return jsonb_build_object('s',to_jsonb(s),'admin',g.admin_id=auth.uid(),'me',auth.uid(),'groupe',g.nom,
    'members',coalesce((select jsonb_agg(jsonb_build_object('id',m.user_id,'nom',p.prenom||' '||p.nom) order by (m.user_id<>g.admin_id),m.joined_at)
       from session_members m join profiles p on p.id=m.user_id where m.session_id=p_id),'[]'),
-   -- Ne renvoyer que la question active : les suivantes ne doivent pas être
-   -- présentes dans la réponse réseau envoyée au navigateur.
-   'questions',coalesce((select jsonb_agg(to_jsonb(q) order by q.position)
-      from questions q where q.session_id=p_id and q.position=s.q_index),'[]'),
+   'questions',coalesce((select jsonb_agg(to_jsonb(q) order by q.position) from questions q where q.session_id=p_id),'[]'),
    'answers',coalesce((select jsonb_agg(jsonb_build_object('q',a.question_id,'kind',a.kind,'texte',a.texte,'nom',p.prenom) order by a.id)
-      from answers a join profiles p on p.id=a.user_id join questions q on q.id=a.question_id
-      where q.session_id=p_id and q.position=s.q_index),'[]'),
-   'votes',coalesce((select jsonb_agg(jsonb_build_object('u',v.user_id,'ok',v.ok))
-      from votes v join questions q on q.id=v.question_id
+      from answers a join profiles p on p.id=a.user_id join questions q on q.id=a.question_id where q.session_id=p_id),'[]'),
+   'votes',coalesce((select jsonb_agg(jsonb_build_object('u',v.user_id,'ok',v.ok)) from votes v join questions q on q.id=v.question_id
       where q.session_id=p_id and q.position=s.q_index),'[]'));
 end $$;
 

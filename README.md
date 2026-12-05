@@ -14,12 +14,10 @@ Tableau d'honneur : coller aussi supabase/schema4.sql (après schema3.sql) dans 
 
 Badges : coller aussi supabase/schema5.sql (après schema4.sql) dans SQL Editor et cliquer Run.
 
-## État de préparation de la base de données
+Séances v2 : coller aussi supabase/schema6.sql (après schema5.sql) dans SQL Editor et cliquer Run. Administration : ouvrir /admin (page séparée, sans lien dans le site des étudiants).
 
-**Ne lance pas encore les fichiers SQL dans Supabase.** Les scripts historiques `schema.sql` à `schema5.sql` doivent encore être vérifiés ensemble avant la première installation. Le fait qu'aucun script n'ait été exécuté permet de préparer une installation propre.
+Statistiques et recherche : coller aussi supabase/schema7.sql (après schema6.sql) dans SQL Editor et cliquer Run. Les messages vocaux n'ont pas besoin de SQL.
 
-## Correctif technique – diffusion des questions
+File de passage, objectifs, notifications, publicités et partenaires : coller aussi supabase/schema8.sql (après schema7.sql) dans SQL Editor et cliquer Run.
 
-La fonction `seance_state` de `supabase/schema2.sql` a été corrigée : elle ne renvoie désormais au navigateur que la question active, le nombre total de questions, les réponses et les votes de cette question. Les questions suivantes ne sont plus envoyées à l'avance dans les données reçues par le navigateur. La page de séance a été adaptée à ce nouveau format.
-
-Cette mesure évite l'exposition anticipée des questions dans la réponse réseau du site. Elle ne peut toutefois pas empêcher un participant de photographier son écran avec un autre appareil ni garantir le blocage des captures d'écran dans un navigateur web.
+Défis, saisons, certificats, badges par campus : coller aussi supabase/schema9.sql (après schema8.sql) dans SQL Editor et cliquer Run.
