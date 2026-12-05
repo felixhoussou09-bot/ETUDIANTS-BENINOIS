@@ -25,3 +25,7 @@ Défis, saisons, certificats, badges par campus : coller aussi supabase/schema9.
 Répertoire des universités, Doctorat, classements : coller aussi supabase/schema10.sql (après schema9.sql) dans SQL Editor et cliquer Run.
 
 Correction des libellés de campus : coller aussi supabase/schema11.sql (après schema10.sql) dans SQL Editor et cliquer Run.
+
+Filière écrite à la main : coller aussi supabase/schema12.sql (après schema11.sql) dans SQL Editor et cliquer Run.
+
+Points (minimum 3 étudiants dans la salle) : coller aussi supabase/schema13.sql (après schema12.sql) dans SQL Editor et cliquer Run.

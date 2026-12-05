@@ -1,21 +1,22 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { supabase } from '../../../lib/supabase'
+import { fr } from '../../../lib/erreurs'
 export default function Defis() {
   const [id, setId] = useState(null), [list, setList] = useState(null), [st, setSt] = useState(null), [res, setRes] = useState([]), [txt, setTxt] = useState(''), [left, setLeft] = useState(0), [msg, setMsg] = useState(''), [hid, setHid] = useState(false)
   useEffect(() => { setId(new URLSearchParams(location.search).get('id')) }, [])
   useEffect(() => { supabase.rpc('mes_defis').then(r => setList(r.data || [])) }, [])
   const load = async () => {
-    if (!id) return; const { data, error } = await supabase.rpc('defi_etat', { p_id: +id }); if (error) return setMsg(error.message)
+    if (!id) return; const { data, error } = await supabase.rpc('defi_etat', { p_id: +id }); if (error) return setMsg(fr(error.message))
     setSt(data); setLeft(data.restant ?? 0); setTxt('')
     if (data.status === 'termine') setRes((await supabase.rpc('defi_resultats', { p_id: +id })).data || [])
   }
   useEffect(() => { load() }, [id])
   useEffect(() => { const t = setInterval(() => setLeft(l => Math.max(0, l - 1)), 1000); const v = () => setHid(document.hidden); document.addEventListener('visibilitychange', v); return () => { clearInterval(t); document.removeEventListener('visibilitychange', v) } }, [])
   useEffect(() => { if (st && !st.done && st.status === 'ouvert' && left === 0 && st.texte) load() }, [left])
-  async function answer(e) { e.preventDefault(); const { error } = await supabase.rpc('defi_repondre', { p_id: +id, p_texte: txt }); if (error) setMsg(error.message); else load() }
+  async function answer(e) { e.preventDefault(); const { error } = await supabase.rpc('defi_repondre', { p_id: +id, p_texte: txt }); if (error) setMsg(fr(error.message)); else load() }
   async function certificat() {
-    const { data, error } = await supabase.rpc('mon_certificat', { p_id: +id }); if (error) return setMsg(error.message)
+    const { data, error } = await supabase.rpc('mon_certificat', { p_id: +id }); if (error) return setMsg(fr(error.message))
     const { jsPDF } = await import('jspdf'), QR = (await import('qrcode')).default, d = new jsPDF({ orientation: 'landscape' })
     const titre = data.kind === 'distinction' ? 'Certificat de distinction' : 'Certificat de participation'
     const place = ['', 'Champion (1re place)', 'Deuxième place', 'Troisième place'][data.rang] || ''

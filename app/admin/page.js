@@ -1,13 +1,13 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { supabase } from '../../lib/supabase'
+import { fr } from '../../lib/erreurs'
 import { Sel } from '../../lib/ui'
 import { upload } from '../../lib/img'
 const S = [
   { t: 'universities', l: 'Universités' },
   { t: 'campuses', l: 'Campus', p: 'universities', c: 'university_id' },
-  { t: 'institutions', l: 'Écoles, instituts et facultés', p: 'campuses', c: 'campus_id' },
-  { t: 'filieres', l: 'Filières', p: 'institutions', c: 'institution_id' }]
+  { t: 'institutions', l: 'Écoles, instituts et facultés', p: 'campuses', c: 'campus_id' }]
 function Add({ s }) {
   const [opts, setO] = useState([]), [p, setP] = useState(''), [noms, setN] = useState(''), [m, setM] = useState('')
   useEffect(() => { if (s.p) supabase.from(s.p).select('id,nom').order('nom').then(r => setO(r.data || [])) }, [])
@@ -15,7 +15,7 @@ function Add({ s }) {
     e.preventDefault()
     const rows = noms.split('\n').map(x => x.trim()).filter(Boolean).map(nom => ({ nom, ...(s.c ? { [s.c]: p } : {}) }))
     const { error } = await supabase.from(s.t).insert(rows)
-    setM(error ? error.message : rows.length + ' ajouté(s).'); if (!error) setN('')
+    setM(error ? fr(error.message) : rows.length + ' ajouté(s).'); if (!error) setN('')
   }
   return (<form className="card" onSubmit={go}><b>{s.l}</b>
     {s.p && <Sel label={'Rattacher à (' + s.p + ')'} value={p} onChange={setP} items={opts} />}
@@ -27,7 +27,7 @@ function Pubs() {
   const [a, setAd] = useState({ titre: '', description: '', lien: '', debut: '', fin: '' }), [pa, setPa] = useState({ nom: '', description: '', lien: '' }), [fa, setFa] = useState(null), [fp, setFp] = useState(null)
   const load = async () => { setA((await supabase.from('ads').select('*').order('id', { ascending: false })).data || []); setP((await supabase.from('partners').select('*').order('id', { ascending: false })).data || []) }
   useEffect(() => { load() }, [])
-  const run = async fn => { try { const { error } = await fn(); setM(error ? error.message : ''); load() } catch (e) { setM(e.message) } }
+  const run = async fn => { try { const { error } = await fn(); setM(error ? fr(error.message) : ''); load() } catch (e) { setM(fr(e.message)) } }
   const T = (o, set, k) => <input value={o[k]} onChange={e => set({ ...o, [k]: e.target.value })} />
   return (<><h2>Publicités</h2>
     <form onSubmit={e => { e.preventDefault(); run(async () => supabase.from('ads').insert({ ...a, debut: a.debut || null, fin: a.fin || null, image: fa ? await upload(supabase, fa) : null })) }}>
@@ -51,7 +51,7 @@ function Defis() {
   const [f, setF] = useState({ titre: '', season: '', sec: 60, lignes: '' }), [sf, setSf] = useState({ nom: '', debut: '', fin: '' })
   const load = async () => { setC((await supabase.from('challenges').select('*').order('id', { ascending: false })).data || []); setS((await supabase.from('seasons').select('*').order('id', { ascending: false })).data || []) }
   useEffect(() => { load() }, [])
-  const run = async p => { const { data, error } = await p; setM(error ? error.message : (typeof data === 'number' ? data + ' participant(s) ajouté(s).' : '')); load() }
+  const run = async p => { const { data, error } = await p; setM(error ? fr(error.message) : (typeof data === 'number' ? data + ' participant(s) ajouté(s).' : '')); load() }
   return (<><h2>Saisons</h2><form onSubmit={e => { e.preventDefault(); run(supabase.from('seasons').insert({ nom: sf.nom, debut: sf.debut || null, fin: sf.fin || null })) }}>
       <label>Nom de la saison</label><input value={sf.nom} onChange={e => setSf({ ...sf, nom: e.target.value })} required />
       <label>Début</label><input type="date" value={sf.debut} onChange={e => setSf({ ...sf, debut: e.target.value })} /><label>Fin</label><input type="date" value={sf.fin} onChange={e => setSf({ ...sf, fin: e.target.value })} /><button>Créer la saison</button></form>

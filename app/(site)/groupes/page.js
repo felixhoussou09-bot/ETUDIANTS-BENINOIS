@@ -1,8 +1,9 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { supabase } from '../../../lib/supabase'
+import { fr } from '../../../lib/erreurs'
 export default function Groupes() {
-  const [groups, setGroups] = useState(null), [me, setMe] = useState(null), [inv, setInv] = useState({}), [msg, setMsg] = useState('')
+  const [groups, setGroups] = useState(null), [me, setMe] = useState(null), [inv, setInv] = useState({}), [rooms, setRooms] = useState({}), [msg, setMsg] = useState('')
   const [f, setF] = useState({ nom: '', matiere: '', max: 10 })
   async function load() {
     const { data: { user } } = await supabase.auth.getUser()
@@ -10,33 +11,34 @@ export default function Groupes() {
     setMe(user.id)
     const r = await supabase.from('group_members').select('groups(id,nom,matiere,max_members,admin_id,closed)')
     setGroups((r.data || []).map(x => x.groups).filter(g => g && !g.closed))
+    const rs = await supabase.from('sessions').select('id,group_id').in('status', ['attente', 'live']); setRooms(Object.fromEntries((rs.data || []).map(x => [x.group_id, x.id])))
   }
   useEffect(() => { load() }, [])
   async function create(e) {
     e.preventDefault()
     const { error } = await supabase.rpc('create_group', { p_nom: f.nom, p_matiere: f.matiere, p_max: Number(f.max) })
-    setMsg(error ? error.message : '')
+    setMsg(error ? fr(error.message) : '')
     if (!error) { setF({ nom: '', matiere: '', max: 10 }); load() }
   }
   async function invite(id) {
     const { data, error } = await supabase.rpc('create_invitation', { p_group: id })
-    if (error) return setMsg(error.message)
+    if (error) return setMsg(fr(error.message))
     setInv(p => ({ ...p, [id]: data }))
   }
   async function close(id) {
     if (!confirm('Fermer ce groupe pour toujours ?')) return
     const { error } = await supabase.rpc('close_group', { p_group: id })
-    setMsg(error ? error.message : ''); load()
+    setMsg(error ? fr(error.message) : ''); load()
   }
   if (!groups) return <p>Chargement…</p>
   const link = id => `${location.origin}/rejoindre?code=${inv[id]}`
-  return (<><h1>Mes groupes</h1>
+  return (<><h1>Mes groupes</h1><p><a href="/seance">Entrer dans une salle d’étude avec un code</a></p>
     {groups.length === 0 && <p>Vous n'avez pas encore de groupe. Créez-en un ci-dessous ou rejoignez-en un avec un code.</p>}
     {groups.map(g => (<div className="card" key={g.id}>
       <b>{g.nom}</b> – {g.matiere} ({g.max_members} étudiants max)
       {g.admin_id === me && !g.closed && (<div>
         <button className="alt" onClick={() => invite(g.id)}>Nouvelle invitation</button>
-        <button className="alt" onClick={() => close(g.id)}>Fermer le groupe</button></div>)}
+        <button className="alt" onClick={() => close(g.id)}>Fermer le groupe</button><a href={`/seance?groupe=${g.id}`}>Ouvrir une salle d’étude</a>{rooms[g.id] && <> · <a href={`/seance?id=${rooms[g.id]}`}>Retourner dans la salle en cours</a></>}</div>)}
       {inv[g.id] && (<p>Code : <b>{inv[g.id]}</b><br />Lien : {link(g.id)}<br />
         <button className="alt" onClick={() => navigator.clipboard.writeText(link(g.id))}>Copier le lien</button>
         <small> Valable une seule fois.</small></p>)}

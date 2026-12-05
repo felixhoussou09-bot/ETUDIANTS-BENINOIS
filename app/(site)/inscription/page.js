@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { supabase } from '../../../lib/supabase'
+import { fr } from '../../../lib/erreurs'
 import { Sel } from '../../../lib/ui'
 export default function Inscription() {
   const [f, setF] = useState({ nom: '', prenom: '', email: '', password: '', uni: '', campus: '', inst: '', level: '', filiere: '' })
@@ -15,12 +16,11 @@ export default function Inscription() {
   }, [])
   useEffect(() => { if (f.uni) supabase.from('campuses').select('id,nom').eq('university_id', f.uni).then(r => put('campuses', r.data)); else put('campuses') }, [f.uni])
   useEffect(() => { if (f.campus) supabase.from('institutions').select('id,nom,doctoral').eq('campus_id', f.campus).order('nom').then(r => put('insts', r.data)); else put('insts') }, [f.campus])
-  useEffect(() => { if (f.inst && lvl?.has_filiere) supabase.from('filieres').select('id,nom').eq('institution_id', f.inst).order('nom').then(r => put('filieres', r.data)); else put('filieres') }, [f.inst, f.level])
   async function submit(e) {
     e.preventDefault(); setMsg('')
     const { data, error } = await supabase.auth.signUp({ email: f.email, password: f.password,
-      options: { data: { nom: f.nom, prenom: f.prenom, institution_id: f.inst, level_id: f.level, filiere_id: lvl?.has_filiere ? f.filiere : '' } } })
-    if (error) return setMsg(error.message)
+      options: { data: { nom: f.nom, prenom: f.prenom, institution_id: f.inst, level_id: f.level, filiere: lvl?.has_filiere ? f.filiere.trim() : '' } } })
+    if (error) return setMsg(fr(error.message))
     if (data.session) location.href = '/'; else setMsg('Compte créé. Ouvrez le lien reçu par email, puis connectez-vous.')
   }
   const t = k => e => pick(k)(e.target.value)
@@ -33,6 +33,6 @@ export default function Inscription() {
     <Sel label="Campus" value={f.campus} onChange={pick('campus', ['inst', 'filiere'])} items={d.campuses} disabled={!f.uni} />
     <Sel label="École, institut ou faculté" value={f.inst} onChange={pick('inst', ['filiere', 'level'])} items={d.insts} disabled={!f.campus} />
     <Sel label="Niveau d'études" value={f.level} onChange={pick('level', ['filiere'])} items={d.levels.filter(l => !!l.doctoral === !!d.insts.find(i => String(i.id) === f.inst)?.doctoral)} disabled={!f.inst} />
-    {lvl?.has_filiere && <Sel label="Filière" value={f.filiere} onChange={pick('filiere')} items={d.filieres} disabled={!f.inst} />}
+    {lvl?.has_filiere && <><label>Filière (écrivez-la vous-même)</label><input value={f.filiere} onChange={t('filiere')} placeholder="Ex : Sécurité informatique" required /></>}
     <button>Créer mon compte</button><p className="err">{msg}</p></form>)
 }
