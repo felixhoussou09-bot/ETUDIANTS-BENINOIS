@@ -29,3 +29,5 @@ Correction des libellés de campus : coller aussi supabase/schema11.sql (après 
 Filière écrite à la main : coller aussi supabase/schema12.sql (après schema11.sql) dans SQL Editor et cliquer Run.
 
 Points (minimum 3 étudiants dans la salle) : coller aussi supabase/schema13.sql (après schema12.sql) dans SQL Editor et cliquer Run.
+
+Compléter son établissement après schema10 : coller aussi supabase/schema14.sql (après schema13.sql) dans SQL Editor et cliquer Run.
