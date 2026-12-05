@@ -21,3 +21,7 @@ Statistiques et recherche : coller aussi supabase/schema7.sql (après schema6.sq
 File de passage, objectifs, notifications, publicités et partenaires : coller aussi supabase/schema8.sql (après schema7.sql) dans SQL Editor et cliquer Run.
 
 Défis, saisons, certificats, badges par campus : coller aussi supabase/schema9.sql (après schema8.sql) dans SQL Editor et cliquer Run.
+
+Répertoire des universités, Doctorat, classements : coller aussi supabase/schema10.sql (après schema9.sql) dans SQL Editor et cliquer Run.
+
+Correction des libellés de campus : coller aussi supabase/schema11.sql (après schema10.sql) dans SQL Editor et cliquer Run.

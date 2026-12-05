@@ -9,7 +9,7 @@ export default function Groupes() {
     if (!user) { location.href = '/connexion'; return }
     setMe(user.id)
     const r = await supabase.from('group_members').select('groups(id,nom,matiere,max_members,admin_id,closed)')
-    setGroups((r.data || []).map(x => x.groups))
+    setGroups((r.data || []).map(x => x.groups).filter(g => g && !g.closed))
   }
   useEffect(() => { load() }, [])
   async function create(e) {
@@ -33,10 +33,10 @@ export default function Groupes() {
   return (<><h1>Mes groupes</h1>
     {groups.length === 0 && <p>Vous n'avez pas encore de groupe. Créez-en un ci-dessous ou rejoignez-en un avec un code.</p>}
     {groups.map(g => (<div className="card" key={g.id}>
-      <b>{g.nom}</b> – {g.matiere} ({g.max_members} étudiants max){g.closed && ' – fermé'}
+      <b>{g.nom}</b> – {g.matiere} ({g.max_members} étudiants max)
       {g.admin_id === me && !g.closed && (<div>
         <button className="alt" onClick={() => invite(g.id)}>Nouvelle invitation</button>
-        <button className="alt" onClick={() => close(g.id)}>Fermer le groupe</button><a href={`/seance?groupe=${g.id}`}>Nouvelle séance</a></div>)}
+        <button className="alt" onClick={() => close(g.id)}>Fermer le groupe</button></div>)}
       {inv[g.id] && (<p>Code : <b>{inv[g.id]}</b><br />Lien : {link(g.id)}<br />
         <button className="alt" onClick={() => navigator.clipboard.writeText(link(g.id))}>Copier le lien</button>
         <small> Valable une seule fois.</small></p>)}

@@ -85,5 +85,5 @@ export default function Admin() {
   if (ok === null) return <p>Chargement…</p>
   if (ok === 'login') return <AdminLogin />
   if (!ok) return <p className="err">Cette page est réservée à l'administrateur général.</p>
-  return (<><h1>Administration</h1>{S.map(s => <Add key={s.t} s={s} />)}<Pubs /><Defis /></>)
+  return (<><h1>Administration</h1><button className="alt" onClick={async () => { await supabase.auth.signOut(); location.reload() }}>Se déconnecter</button>{S.map(s => <Add key={s.t} s={s} />)}<Pubs /><Defis /></>)
 }
