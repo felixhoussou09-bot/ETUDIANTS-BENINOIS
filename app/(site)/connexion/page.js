@@ -6,7 +6,7 @@ export default function Connexion() {
   async function submit(e) {
     e.preventDefault()
     const { error } = await supabase.auth.signInWithPassword({ email, password })
-    if (error) setMsg('Email ou mot de passe incorrect.'); else location.href = '/groupes'
+    if (error) setMsg('Email ou mot de passe incorrect.'); else location.href = '/'
   }
   return (<form onSubmit={submit}><h1>Se connecter</h1>
     <label>Email</label><input type="email" value={email} onChange={e => setEmail(e.target.value)} required />

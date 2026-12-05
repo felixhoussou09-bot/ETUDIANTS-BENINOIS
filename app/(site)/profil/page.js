@@ -16,7 +16,7 @@ export default function Profil() {
   const max = Math.max(1, ...ch.map(c => c.pts)), T = [['⭐ Points', b.total], ['👥 Groupes', x.groupes], ['✅ Propositions retenues', x.propositions], ['🏫 Victoires université', x.victoires_univ], ['🏆 Victoires générales', x.victoires_gen]]
   const B = [['Mérite', b.merite, '#0a7a4b'], ['Or', b.or, '#e0a800'], ['Argent', b.argent, '#7d8794'], ['Bronze', b.bronze, '#b5651d']]
   const tot = ob.reduce((s, o) => s + o.cible, 0), fait = ob.reduce((s, o) => s + Math.min(o.val, o.cible), 0), pct = tot ? Math.round(100 * fait / tot) : 0
-  return (<div className="dash"><aside className="side"><a href="/groupes">Mes groupes</a><a href="/rejoindre">Rejoindre</a><a href="/defis">Défis</a><a href="/classement">Classements</a><a href="/tableau-honneur">Tableau d’honneur</a><a href="/notifications">Notifications</a>
+  return (<div className="dash"><aside className="side"><a href="/groupes">Mes groupes</a><a href="/rejoindre">Rejoindre</a><a href="/defis">Défis</a><a href="/classement">Classements</a><a href="/tableau-honneur">Tableau d’honneur</a>
       <button onClick={async () => { await supabase.auth.signOut(); location.href = '/' }}>Se déconnecter</button></aside>
     <section><div className="banner"><h1>Bonjour {nom.split(' ')[0]}</h1>{lieu && <p>{lieu}</p>}</div>
       <div className="tiles">{T.map(([l, v]) => <div className="tile" key={l}><b>{v ?? 0}</b><span>{l}</span></div>)}</div>

@@ -21,7 +21,7 @@ export default function Inscription() {
     const { data, error } = await supabase.auth.signUp({ email: f.email, password: f.password,
       options: { data: { nom: f.nom, prenom: f.prenom, institution_id: f.inst, level_id: f.level, filiere_id: lvl?.has_filiere ? f.filiere : '' } } })
     if (error) return setMsg(error.message)
-    if (data.session) location.href = '/groupes'; else setMsg('Compte créé. Ouvrez le lien reçu par email, puis connectez-vous.')
+    if (data.session) location.href = '/'; else setMsg('Compte créé. Ouvrez le lien reçu par email, puis connectez-vous.')
   }
   const t = k => e => pick(k)(e.target.value)
   return (<form onSubmit={submit}><h1>Créer mon compte</h1>
