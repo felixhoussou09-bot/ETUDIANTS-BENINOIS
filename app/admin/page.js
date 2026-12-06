@@ -2,6 +2,8 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../../lib/supabase'
 import { fr } from '../../lib/erreurs'
+import { DESIGNS } from '../../lib/designs'
+import Banniere from '../(site)/banniere'
 import { Sel } from '../../lib/ui'
 import { upload } from '../../lib/img'
 const S = [
@@ -31,7 +33,7 @@ function Diag() {
 }
 function Pubs() {
   const [ads, setA] = useState([]), [ps, setP] = useState([]), [ma, setMa] = useState(null), [ml, setMl] = useState(null), [mp, setMp] = useState(null), [mq, setMq] = useState(null), [k, setK] = useState(0)
-  const E1 = { titre: '', description: '', lien: '' }, E2 = { nom: '', description: '', lien: ''}
+  const E1 = { titre: '', description: '', lien: '', design: '' }, E2 = { nom: '', description: '', lien: ''}
   const [a, setAd] = useState(E1), [pa, setPa] = useState(E2), [fa, setFa] = useState(null), [fp, setFp] = useState(null)
   const load = async () => { setA((await supabase.from('ads').select('*').order('id', { ascending: false })).data || []); setP((await supabase.from('partners').select('*').order('id', { ascending: false })).data || []) }
   useEffect(() => { load() }, [])
@@ -39,10 +41,13 @@ function Pubs() {
   const run = async (fn, set, ok, after) => { try { const { error } = await fn(); set(res(error, ok)); if (!error && after) after() } catch (e) { const m = String(e.message || ''); set({ e: m.startsWith('IMG:') ? 'Envoi de l’image refusé : ' + fr(m.slice(4)) : fr(m), d: m.replace('IMG:', 'image – ') }) } load() }
   const T = (o, set, k) => <input value={o[k]} onChange={e => set({ ...o, [k]: e.target.value })} />
   return (<><h2>Publicités</h2>
-    <form onSubmit={e => { e.preventDefault(); run(async () => supabase.from('ads').insert({ ...a, image: await up(fa) }), setMa, 'Publicité ajoutée. Elle s’affiche sur l’accueil.', () => { setAd(E1); setFa(null); setK(k + 1) }) }}>
+    <form onSubmit={e => { e.preventDefault(); run(async () => supabase.from('ads').insert({ titre: a.titre, description: a.description, lien: a.lien, ...(a.design ? { design: a.design } : {}), image: await up(fa) }), setMa, 'Publicité ajoutée. Elle s’affiche sur l’accueil.', () => { setAd(E1); setFa(null); setK(k + 1) }) }}>
       <label>Titre</label>{T(a, setAd, 'titre')}<label>Description</label>{T(a, setAd, 'description')}<label>Lien externe (facultatif)</label>{T(a, setAd, 'lien')}
+      <label>Design de la bannière</label><select value={a.design} onChange={e => setAd({ ...a, design: e.target.value })}><option value="">Automatique</option>{DESIGNS.map(d => <option key={d.k} value={d.k}>{d.label}</option>)}</select>
+      <div style={{ margin: '16px 0' }}><Banniere a={{ id: 0, design: a.design, titre: a.titre || 'Titre de la publicité', description: a.description || 'Aperçu de votre bannière' }} /></div>
       <label>Image</label><input key={k} type="file" accept="image/*" onChange={e => setFa(e.target.files[0])} /><button>Ajouter la publicité</button><Msg m={ma} /></form>
     <h3>Historique des publicités ({ads.length})</h3>{ads.map(x => <div className="card" key={x.id}><b>{x.titre}</b> – {x.statut}<br />
+      <select value={x.design || ''} onChange={e => run(() => supabase.from('ads').update({ design: e.target.value || null }).eq('id', x.id), setMl, 'Design modifié.')}><option value="">Design automatique</option>{DESIGNS.map(d => <option key={d.k} value={d.k}>{d.label}</option>)}</select><br />
       <button className="alt" onClick={() => run(() => supabase.from('ads').update({ statut: x.statut === 'publiee' ? 'suspendue' : 'publiee' }).eq('id', x.id), setMl, 'Statut modifié.')}>{x.statut === 'publiee' ? 'Suspendre' : 'Publier'}</button>
       <button className="alt" onClick={() => confirm('Supprimer définitivement cette publicité ?') && run(() => supabase.from('ads').delete().eq('id', x.id), setMl, 'Publicité supprimée.')}>Supprimer</button></div>)}<Msg m={ml} />
     <h2>Partenaires</h2>
