@@ -33,28 +33,41 @@ function Diag() {
 }
 function Pubs() {
   const [ads, setA] = useState([]), [ps, setP] = useState([]), [ma, setMa] = useState(null), [ml, setMl] = useState(null), [mp, setMp] = useState(null), [mq, setMq] = useState(null), [k, setK] = useState(0)
-  const E1 = { titre: '', description: '', lien: '', design: '' }, E2 = { nom: '', description: '', lien: ''}
-  const [a, setAd] = useState(E1), [pa, setPa] = useState(E2), [fa, setFa] = useState(null), [fp, setFp] = useState(null)
+  const E1 = { titre: '', description: '', lien: '', whatsapp: '', design: '' }, E2 = { nom: '', description: '', lien: '', whatsapp: '' }
+  const [a, setAd] = useState(E1), [pa, setPa] = useState(E2), [fa, setFa] = useState(null), [fp, setFp] = useState(null), [ea, setEa] = useState(null), [ep, setEp] = useState(null)
   const load = async () => { setA((await supabase.from('ads').select('*').order('id', { ascending: false })).data || []); setP((await supabase.from('partners').select('*').order('id', { ascending: false })).data || []) }
   useEffect(() => { load() }, [])
   const up = async f => { if (!f) return null; try { return await upload(supabase, f) } catch (e) { throw new Error('IMG:' + (e.message || '')) } }
   const run = async (fn, set, ok, after) => { try { const { error } = await fn(); set(res(error, ok)); if (!error && after) after() } catch (e) { const m = String(e.message || ''); set({ e: m.startsWith('IMG:') ? 'Envoi de l’image refusé : ' + fr(m.slice(4)) : fr(m), d: m.replace('IMG:', 'image – ') }) } load() }
   const T = (o, set, k) => <input value={o[k]} onChange={e => set({ ...o, [k]: e.target.value })} />
+  const TA = (o, set, k) => <textarea rows={3} value={o[k]} onChange={e => set({ ...o, [k]: e.target.value })} />
+  const go = id => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
+  const resetA = () => { setAd(E1); setFa(null); setEa(null); setK(k + 1) }, resetP = () => { setPa(E2); setFp(null); setEp(null); setK(k + 1) }
   return (<><h2>Publicités</h2>
-    <form onSubmit={e => { e.preventDefault(); run(async () => supabase.from('ads').insert({ titre: a.titre, description: a.description, lien: a.lien, ...(a.design ? { design: a.design } : {}), image: await up(fa) }), setMa, 'Publicité ajoutée. Elle s’affiche sur l’accueil.', () => { setAd(E1); setFa(null); setK(k + 1) }) }}>
-      <label>Titre</label>{T(a, setAd, 'titre')}<label>Description</label>{T(a, setAd, 'description')}<label>Lien externe (facultatif)</label>{T(a, setAd, 'lien')}
+    <form id="form-pub" onSubmit={e => { e.preventDefault(); run(async () => { const b = { titre: a.titre, description: a.description, lien: a.lien }
+      if (ea) return supabase.from('ads').update({ ...b, whatsapp: a.whatsapp || null, design: a.design || null, ...(fa ? { image: await up(fa) } : {}) }).eq('id', ea)
+      return supabase.from('ads').insert({ ...b, ...(a.design ? { design: a.design } : {}), ...(a.whatsapp ? { whatsapp: a.whatsapp } : {}), image: await up(fa) }) }, setMa, ea ? 'Publicité modifiée.' : 'Publicité ajoutée. Elle s’affiche sur l’accueil.', resetA) }}>
+      {ea && <p><b>Modification d’une publicité</b></p>}
+      <label>Titre</label>{T(a, setAd, 'titre')}<label>Description</label>{TA(a, setAd, 'description')}<label>Lien externe (facultatif)</label>{T(a, setAd, 'lien')}
+      <label>Numéro WhatsApp (facultatif)</label><input value={a.whatsapp} inputMode="tel" placeholder="Ex : 0149330921" onChange={e => setAd({ ...a, whatsapp: e.target.value })} />
       <label>Design de la bannière</label><select value={a.design} onChange={e => setAd({ ...a, design: e.target.value })}><option value="">Automatique</option>{DESIGNS.map(d => <option key={d.k} value={d.k}>{d.label}</option>)}</select>
-      <div style={{ margin: '16px 0' }}><Banniere a={{ id: 0, design: a.design, titre: a.titre || 'Titre de la publicité', description: a.description || 'Aperçu de votre bannière' }} /></div>
-      <label>Image</label><input key={k} type="file" accept="image/*" onChange={e => setFa(e.target.files[0])} /><button>Ajouter la publicité</button><Msg m={ma} /></form>
+      <div style={{ margin: '16px 0' }}><Banniere a={{ id: 0, design: a.design, titre: a.titre || 'Titre de la publicité', description: a.description || 'Aperçu de votre bannière', lien: a.lien, whatsapp: a.whatsapp }} /></div>
+      <label>Image {ea && '(laisser vide pour garder l’actuelle)'}</label><input key={k} type="file" accept="image/*" onChange={e => setFa(e.target.files[0])} /><button>{ea ? 'Enregistrer les modifications' : 'Ajouter la publicité'}</button>{ea && <button type="button" className="alt" onClick={resetA}>Annuler</button>}<Msg m={ma} /></form>
     <h3>Historique des publicités ({ads.length})</h3>{ads.map(x => <div className="card" key={x.id}><b>{x.titre}</b> – {x.statut}<br />
       <select value={x.design || ''} onChange={e => run(() => supabase.from('ads').update({ design: e.target.value || null }).eq('id', x.id), setMl, 'Design modifié.')}><option value="">Design automatique</option>{DESIGNS.map(d => <option key={d.k} value={d.k}>{d.label}</option>)}</select><br />
+      <button className="alt" onClick={() => { setAd({ titre: x.titre || '', description: x.description || '', lien: x.lien || '', whatsapp: x.whatsapp || '', design: x.design || '' }); setEa(x.id); setFa(null); go('form-pub') }}>Modifier</button>
       <button className="alt" onClick={() => run(() => supabase.from('ads').update({ statut: x.statut === 'publiee' ? 'suspendue' : 'publiee' }).eq('id', x.id), setMl, 'Statut modifié.')}>{x.statut === 'publiee' ? 'Suspendre' : 'Publier'}</button>
       <button className="alt" onClick={() => confirm('Supprimer définitivement cette publicité ?') && run(() => supabase.from('ads').delete().eq('id', x.id), setMl, 'Publicité supprimée.')}>Supprimer</button></div>)}<Msg m={ml} />
     <h2>Partenaires</h2>
-    <form onSubmit={e => { e.preventDefault(); run(async () => supabase.from('partners').insert({ ...pa, logo: await up(fp) }), setMp, 'Partenaire ajouté.', () => { setPa(E2); setFp(null); setK(k + 1) }) }}>
-      <label>Nom</label>{T(pa, setPa, 'nom')}<label>Description</label>{T(pa, setPa, 'description')}<label>Lien externe (facultatif)</label>{T(pa, setPa, 'lien')}
-      <label>Logo</label><input key={'p' + k} type="file" accept="image/*" onChange={e => setFp(e.target.files[0])} /><button>Ajouter le partenaire</button><Msg m={mp} /></form>
+    <form id="form-part" onSubmit={e => { e.preventDefault(); run(async () => { const b = { nom: pa.nom, description: pa.description, lien: pa.lien }
+      if (ep) return supabase.from('partners').update({ ...b, whatsapp: pa.whatsapp || null, ...(fp ? { logo: await up(fp) } : {}) }).eq('id', ep)
+      return supabase.from('partners').insert({ ...b, ...(pa.whatsapp ? { whatsapp: pa.whatsapp } : {}), logo: await up(fp) }) }, setMp, ep ? 'Partenaire modifié.' : 'Partenaire ajouté.', resetP) }}>
+      {ep && <p><b>Modification d’un partenaire</b></p>}
+      <label>Nom</label>{T(pa, setPa, 'nom')}<label>Description</label>{TA(pa, setPa, 'description')}<label>Lien externe (facultatif)</label>{T(pa, setPa, 'lien')}
+      <label>Numéro WhatsApp (facultatif)</label><input value={pa.whatsapp} inputMode="tel" placeholder="Ex : 0149330921" onChange={e => setPa({ ...pa, whatsapp: e.target.value })} />
+      <label>Logo {ep && '(laisser vide pour garder l’actuel)'}</label><input key={'p' + k} type="file" accept="image/*" onChange={e => setFp(e.target.files[0])} /><button>{ep ? 'Enregistrer les modifications' : 'Ajouter le partenaire'}</button>{ep && <button type="button" className="alt" onClick={resetP}>Annuler</button>}<Msg m={mp} /></form>
     <h3>Historique des partenaires ({ps.length})</h3>{ps.map(x => <div className="card" key={x.id}><b>{x.nom}</b> – {x.actif ? 'affiché' : 'masqué'}<br />
+      <button className="alt" onClick={() => { setPa({ nom: x.nom || '', description: x.description || '', lien: x.lien || '', whatsapp: x.whatsapp || '' }); setEp(x.id); setFp(null); go('form-part') }}>Modifier</button>
       <button className="alt" onClick={() => run(() => supabase.from('partners').update({ actif: !x.actif }).eq('id', x.id), setMq, 'Partenaire modifié.')}>{x.actif ? 'Désactiver' : 'Activer'}</button>
       <button className="alt" onClick={() => confirm('Supprimer définitivement ce partenaire ?') && run(() => supabase.from('partners').delete().eq('id', x.id), setMq, 'Partenaire supprimé.')}>Supprimer</button></div>)}<Msg m={mq} /></>)
 }

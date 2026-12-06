@@ -37,3 +37,5 @@ Revenir à la salle + suppression défis/saisons : coller aussi supabase/schema1
 schema14.sql permet maintenant de changer d'université, d'établissement, de niveau et de filière à tout moment (bouton « Modifier mon profil »).
 
 Design choisi pour chaque publicité : coller aussi supabase/schema16.sql dans SQL Editor et cliquer Run.
+
+Numéro WhatsApp des publicités et partenaires : coller aussi supabase/schema17.sql dans SQL Editor et cliquer Run.
