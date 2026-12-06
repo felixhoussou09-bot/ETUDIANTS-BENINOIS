@@ -52,3 +52,4 @@ img.pj{max-width:100%;border-radius:10px;margin-top:8px}.err{color:var(--r);font
 .bar>nav.open{display:flex}.bar>nav a{font-size:16px;padding:13px 14px;border-radius:10px;white-space:normal}
 .mout{display:block;margin-top:8px}.mout .out{display:inline-block;margin:0}
 }
+.pied{text-align:center;padding:24px 16px 32px;font-size:13px;opacity:.75}.pied p{margin:4px 0}

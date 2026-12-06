@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../../../lib/supabase'
 import Completer from '../completer'
 export default function Profil() {
-  const [b, setB] = useState(null), [nom, setNom] = useState(''), [lieu, setLieu] = useState(''), [manque, setManque] = useState(false), [x, setX] = useState({}), [ob, setOb] = useState([]), [ch, setCh] = useState([])
+  const [b, setB] = useState(null), [nom, setNom] = useState(''), [lieu, setLieu] = useState(''), [manque, setManque] = useState(false), [edit, setEdit] = useState(false), [x, setX] = useState({}), [ob, setOb] = useState([]), [ch, setCh] = useState([])
   useEffect(() => {
     supabase.auth.getUser().then(async ({ data: { user } }) => {
       if (!user) { location.href = '/connexion'; return }
@@ -21,7 +21,8 @@ export default function Profil() {
   return (<div className="dash"><aside className="side"><a href="/groupes">Mes groupes</a><a href="/rejoindre">Rejoindre</a><a href="/defis">Défis</a><a href="/classement">Classements</a><a href="/tableau-honneur">Tableau d’honneur</a>
       <button onClick={async () => { await supabase.auth.signOut(); location.href = '/' }}>Se déconnecter</button></aside>
     <section><div className="banner"><h1>Bonjour {nom.split(' ')[0]}</h1>{lieu && <p>{lieu}</p>}</div>
-      {manque && <Completer />}
+      {(manque || edit) && <Completer edit={!manque} onClose={edit ? () => setEdit(false) : undefined} />}
+      {!manque && !edit && <p><button className="alt" onClick={() => setEdit(true)}>Modifier mon profil</button></p>}
       <div className="tiles">{T.map(([l, v]) => <div className="tile" key={l}><b>{v ?? 0}</b><span>{l}</span></div>)}</div>
       <div className="two"><div className="card"><b>Mes points par semaine</b>
         <svg className="chart" viewBox="0 0 320 130">{ch.map((c, i) => { const h = 80 * c.pts / max; return (<g key={i}><rect x={12 + i * 38} y={100 - h} width="26" height={Math.max(h, 2)} rx="4" fill="#0a7a4b" /><text x={25 + i * 38} y="94" fontSize="11" textAnchor="middle" fill="currentColor" dy={-h}>{c.pts}</text><text x={25 + i * 38} y="118" fontSize="9" textAnchor="middle" fill="currentColor">{c.sem}</text></g>) })}</svg></div>
