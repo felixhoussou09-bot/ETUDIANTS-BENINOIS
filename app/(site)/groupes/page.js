@@ -11,7 +11,7 @@ export default function Groupes() {
     setMe(user.id)
     const r = await supabase.from('group_members').select('groups(id,nom,matiere,max_members,admin_id,closed)')
     setGroups((r.data || []).map(x => x.groups).filter(g => g && !g.closed))
-    const rs = await supabase.from('sessions').select('id,group_id').in('status', ['attente', 'live']); setRooms(Object.fromEntries((rs.data || []).map(x => [x.group_id, x.id])))
+    const gs = (r.data || []).map(x => x.groups).filter(g => g && !g.closed); const ids = await Promise.all(gs.map(g => supabase.rpc('salle_en_cours', { p_group: g.id }))); setRooms(Object.fromEntries(gs.map((g, i) => [g.id, ids[i].data]).filter(x => x[1])))
   }
   useEffect(() => { load() }, [])
   async function create(e) {
@@ -38,7 +38,8 @@ export default function Groupes() {
       <b>{g.nom}</b> – {g.matiere} ({g.max_members} étudiants max)
       {g.admin_id === me && !g.closed && (<div>
         <button className="alt" onClick={() => invite(g.id)}>Nouvelle invitation</button>
-        <button className="alt" onClick={() => close(g.id)}>Fermer le groupe</button><a href={`/seance?groupe=${g.id}`}>Ouvrir une salle d’étude</a>{rooms[g.id] && <> · <a href={`/seance?id=${rooms[g.id]}`}>Retourner dans la salle en cours</a></>}</div>)}
+        <button className="alt" onClick={() => close(g.id)}>Fermer le groupe</button><a href={`/seance?groupe=${g.id}`}>Ouvrir une salle d’étude</a></div>)}
+      {rooms[g.id] && <p><a href={`/seance?id=${rooms[g.id]}`}><button>Revenir à la salle actuelle</button></a></p>}
       {inv[g.id] && (<p>Code : <b>{inv[g.id]}</b><br />Lien : {link(g.id)}<br />
         <button className="alt" onClick={() => navigator.clipboard.writeText(link(g.id))}>Copier le lien</button>
         <small> Valable une seule fois.</small></p>)}

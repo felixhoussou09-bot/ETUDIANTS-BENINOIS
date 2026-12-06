@@ -31,3 +31,5 @@ Filière écrite à la main : coller aussi supabase/schema12.sql (après schema1
 Points (minimum 3 étudiants dans la salle) : coller aussi supabase/schema13.sql (après schema12.sql) dans SQL Editor et cliquer Run.
 
 Compléter son établissement après schema10 : coller aussi supabase/schema14.sql (après schema13.sql) dans SQL Editor et cliquer Run.
+
+Revenir à la salle + suppression défis/saisons : coller aussi supabase/schema15.sql dans SQL Editor et cliquer Run.

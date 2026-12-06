@@ -22,8 +22,8 @@ function Add({ s }) {
     <label>Noms (un par ligne)</label><textarea rows={3} style={{ width: '100%' }} value={noms} onChange={e => setN(e.target.value)} required />
     <button>Ajouter</button><p>{m}</p></form>)
 }
-const Msg = ({ m }) => m ? <p className={m.e ? 'err' : ''} style={m.e ? undefined : { color: 'var(--g)', fontWeight: 600 }}>{m.e || m.o}</p> : null
-const res = (error, ok) => error ? { e: fr(error.message) } : { o: ok }
+const Msg = ({ m }) => m ? <><p className={m.e ? 'err' : ''} style={m.e ? undefined : { color: 'var(--g)', fontWeight: 600 }}>{m.e || m.o}</p>{m.d && <p style={{ fontSize: 12, opacity: .7 }}>Détail technique : {m.d}</p>}</> : null
+const res = (error, ok) => error ? { e: fr(error.message), d: [error.code, error.message].filter(Boolean).join(' – ') } : { o: ok }
 function Diag() {
   const [bad, setBad] = useState([])
   useEffect(() => { (async () => { const out = []; for (const [t, l] of [['ads', 'publicités'], ['partners', 'partenaires'], ['seasons', 'saisons'], ['challenges', 'défis']]) { const r = await supabase.from(t).select('*', { head: true, count: 'exact' }).limit(1); if (r.error) out.push(l) } setBad(out) })() }, [])
@@ -31,49 +31,49 @@ function Diag() {
 }
 function Pubs() {
   const [ads, setA] = useState([]), [ps, setP] = useState([]), [ma, setMa] = useState(null), [ml, setMl] = useState(null), [mp, setMp] = useState(null), [mq, setMq] = useState(null), [k, setK] = useState(0)
-  const E1 = { titre: '', description: '', lien: '', debut: '', fin: '' }, E2 = { nom: '', description: '', lien: ''}
+  const E1 = { titre: '', description: '', lien: '' }, E2 = { nom: '', description: '', lien: ''}
   const [a, setAd] = useState(E1), [pa, setPa] = useState(E2), [fa, setFa] = useState(null), [fp, setFp] = useState(null)
   const load = async () => { setA((await supabase.from('ads').select('*').order('id', { ascending: false })).data || []); setP((await supabase.from('partners').select('*').order('id', { ascending: false })).data || []) }
   useEffect(() => { load() }, [])
-  const run = async (fn, set, ok, after) => { try { const { error } = await fn(); set(res(error, ok)); if (!error && after) after() } catch (e) { set({ e: fr(e.message) }) } load() }
+  const up = async f => { if (!f) return null; try { return await upload(supabase, f) } catch (e) { throw new Error('IMG:' + (e.message || '')) } }
+  const run = async (fn, set, ok, after) => { try { const { error } = await fn(); set(res(error, ok)); if (!error && after) after() } catch (e) { const m = String(e.message || ''); set({ e: m.startsWith('IMG:') ? 'Envoi de l’image refusé : ' + fr(m.slice(4)) : fr(m), d: m.replace('IMG:', 'image – ') }) } load() }
   const T = (o, set, k) => <input value={o[k]} onChange={e => set({ ...o, [k]: e.target.value })} />
   return (<><h2>Publicités</h2>
-    <form onSubmit={e => { e.preventDefault(); run(async () => supabase.from('ads').insert({ ...a, debut: a.debut || null, fin: a.fin || null, image: fa ? await upload(supabase, fa) : null }), setMa, 'Publicité ajoutée. Elle s’affiche sur l’accueil.', () => { setAd(E1); setFa(null); setK(k + 1) }) }}>
+    <form onSubmit={e => { e.preventDefault(); run(async () => supabase.from('ads').insert({ ...a, image: await up(fa) }), setMa, 'Publicité ajoutée. Elle s’affiche sur l’accueil.', () => { setAd(E1); setFa(null); setK(k + 1) }) }}>
       <label>Titre</label>{T(a, setAd, 'titre')}<label>Description</label>{T(a, setAd, 'description')}<label>Lien externe (facultatif)</label>{T(a, setAd, 'lien')}
-      <label>Début</label><input type="date" value={a.debut} onChange={e => setAd({ ...a, debut: e.target.value })} /><label>Fin</label><input type="date" value={a.fin} onChange={e => setAd({ ...a, fin: e.target.value })} />
       <label>Image</label><input key={k} type="file" accept="image/*" onChange={e => setFa(e.target.files[0])} /><button>Ajouter la publicité</button><Msg m={ma} /></form>
-    {ads.map(x => <div className="card" key={x.id}><b>{x.titre}</b> – {x.statut}<br />
+    <h3>Historique des publicités ({ads.length})</h3>{ads.map(x => <div className="card" key={x.id}><b>{x.titre}</b> – {x.statut}<br />
       <button className="alt" onClick={() => run(() => supabase.from('ads').update({ statut: x.statut === 'publiee' ? 'suspendue' : 'publiee' }).eq('id', x.id), setMl, 'Statut modifié.')}>{x.statut === 'publiee' ? 'Suspendre' : 'Publier'}</button>
-      <button className="alt" onClick={() => run(() => supabase.from('ads').delete().eq('id', x.id), setMl, 'Publicité supprimée.')}>Supprimer</button></div>)}<Msg m={ml} />
+      <button className="alt" onClick={() => confirm('Supprimer définitivement cette publicité ?') && run(() => supabase.from('ads').delete().eq('id', x.id), setMl, 'Publicité supprimée.')}>Supprimer</button></div>)}<Msg m={ml} />
     <h2>Partenaires</h2>
-    <form onSubmit={e => { e.preventDefault(); run(async () => supabase.from('partners').insert({ ...pa, logo: fp ? await upload(supabase, fp) : null }), setMp, 'Partenaire ajouté.', () => { setPa(E2); setFp(null); setK(k + 1) }) }}>
+    <form onSubmit={e => { e.preventDefault(); run(async () => supabase.from('partners').insert({ ...pa, logo: await up(fp) }), setMp, 'Partenaire ajouté.', () => { setPa(E2); setFp(null); setK(k + 1) }) }}>
       <label>Nom</label>{T(pa, setPa, 'nom')}<label>Description</label>{T(pa, setPa, 'description')}<label>Lien externe (facultatif)</label>{T(pa, setPa, 'lien')}
       <label>Logo</label><input key={'p' + k} type="file" accept="image/*" onChange={e => setFp(e.target.files[0])} /><button>Ajouter le partenaire</button><Msg m={mp} /></form>
-    {ps.map(x => <div className="card" key={x.id}><b>{x.nom}</b> – {x.actif ? 'affiché' : 'masqué'}<br />
+    <h3>Historique des partenaires ({ps.length})</h3>{ps.map(x => <div className="card" key={x.id}><b>{x.nom}</b> – {x.actif ? 'affiché' : 'masqué'}<br />
       <button className="alt" onClick={() => run(() => supabase.from('partners').update({ actif: !x.actif }).eq('id', x.id), setMq, 'Partenaire modifié.')}>{x.actif ? 'Désactiver' : 'Activer'}</button>
-      <button className="alt" onClick={() => run(() => supabase.from('partners').delete().eq('id', x.id), setMq, 'Partenaire supprimé.')}>Supprimer</button></div>)}<Msg m={mq} /></>)
+      <button className="alt" onClick={() => confirm('Supprimer définitivement ce partenaire ?') && run(() => supabase.from('partners').delete().eq('id', x.id), setMq, 'Partenaire supprimé.')}>Supprimer</button></div>)}<Msg m={mq} /></>)
 }
 function Defis() {
   const [cs, setC] = useState([]), [ss, setS] = useState([]), [ms, setMs] = useState(null), [md, setMd] = useState(null), [ml, setMl] = useState(null)
-  const E = { titre: '', season: '', sec: 60, lignes: '' }, ES = { nom: '', debut: '', fin: '' }
+  const E = { titre: '', season: '', sec: 60, lignes: '' }, ES = { nom: '' }
   const [f, setF] = useState(E), [sf, setSf] = useState(ES)
   const load = async () => { setC((await supabase.from('challenges').select('*').order('id', { ascending: false })).data || []); setS((await supabase.from('seasons').select('*').order('id', { ascending: false })).data || []) }
   useEffect(() => { load() }, [])
   const run = async (p, set, ok, after) => { const { data, error } = await p; set(error ? { e: fr(error.message) } : { o: typeof ok === 'function' ? ok(data) : ok }); if (!error && after) after(); load() }
   return (<><h2>Saisons</h2><p>Une saison est une période (ex. « Saison 1 : décembre à février ») qui regroupe plusieurs défis. Elle sert seulement d’étiquette, vous pouvez créer un défi sans saison.</p>
-    <form onSubmit={e => { e.preventDefault(); run(supabase.from('seasons').insert({ nom: sf.nom, debut: sf.debut || null, fin: sf.fin || null }), setMs, 'Saison créée.', () => setSf(ES)) }}>
-      <label>Nom de la saison</label><input value={sf.nom} onChange={e => setSf({ ...sf, nom: e.target.value })} required />
-      <label>Début</label><input type="date" value={sf.debut} onChange={e => setSf({ ...sf, debut: e.target.value })} /><label>Fin</label><input type="date" value={sf.fin} onChange={e => setSf({ ...sf, fin: e.target.value })} /><button>Créer la saison</button><Msg m={ms} /></form>
-    {ss.map(x => <p key={x.id}>{x.nom} ({x.debut || '…'} → {x.fin || '…'})</p>)}
+    <form onSubmit={e => { e.preventDefault(); run(supabase.from('seasons').insert({ nom: sf.nom }), setMs, 'Saison créée.', () => setSf(ES)) }}>
+      <label>Nom de la saison</label><input value={sf.nom} onChange={e => setSf({ ...sf, nom: e.target.value })} required /><button>Créer la saison</button><Msg m={ms} /></form>
+    <h3>Historique des saisons ({ss.length})</h3>{ss.map(x => <p key={x.id}>{x.nom} <button className="alt" onClick={() => confirm('Supprimer cette saison ? Les défis resteront, sans saison.') && run(supabase.rpc('admin_supprimer_saison', { p_id: x.id }), setMs, 'Saison supprimée.')}>Supprimer</button></p>)}
     <h2>Défis interuniversitaires</h2><form onSubmit={e => { e.preventDefault(); run(supabase.rpc('admin_creer_defi', { p_titre: f.titre, p_season: f.season ? +f.season : null, p_seconds: +f.sec, p_lignes: f.lignes }), setMd, 'Défi créé en brouillon. Cliquez sur « Ouvrir » dans la liste ci-dessous pour le publier.', () => setF(E)) }}>
       <label>Titre du défi</label><input value={f.titre} onChange={e => setF({ ...f, titre: e.target.value })} required />
       <label>Saison (facultatif)</label><select value={f.season} onChange={e => setF({ ...f, season: e.target.value })}><option value="">Aucune</option>{ss.map(x => <option key={x.id} value={x.id}>{x.nom}</option>)}</select>
       <label>Secondes par question</label><input type="number" min="10" max="600" value={f.sec} onChange={e => setF({ ...f, sec: e.target.value })} />
       <label>Questions : une ligne « question =&gt; réponse attendue »</label><textarea rows={6} value={f.lignes} onChange={e => setF({ ...f, lignes: e.target.value })} required /><button>Créer le défi</button><Msg m={md} /></form>
-    {cs.map(x => <div className="card" key={x.id}><b>{x.titre}</b> – {x.status} ({x.seconds} s)<br />
+    <h3>Historique des défis ({cs.length})</h3>{cs.map(x => <div className="card" key={x.id}><b>{x.titre}</b> – {x.status} ({x.seconds} s) – créé le {new Date(x.created_at).toLocaleDateString('fr-FR')}<br />
       <button className="alt" onClick={() => run(supabase.rpc('admin_defi_inviter', { p_id: x.id }), setMl, n => n + ' participant(s) invité(s).')}>Inviter le meilleur de chaque campus</button>
       <button className="alt" onClick={() => run(supabase.rpc('admin_defi_statut', { p_id: x.id, p_statut: 'ouvert' }), setMl, 'Défi ouvert.')}>Ouvrir</button>
-      <button className="alt" onClick={() => run(supabase.rpc('admin_defi_statut', { p_id: x.id, p_statut: 'termine' }), setMl, 'Défi terminé.')}>Terminer</button></div>)}<Msg m={ml} /></>)
+      <button className="alt" onClick={() => run(supabase.rpc('admin_defi_statut', { p_id: x.id, p_statut: 'termine' }), setMl, 'Défi terminé.')}>Terminer</button>
+      <button className="alt" onClick={() => confirm('Supprimer définitivement ce défi, ses résultats et ses certificats ?') && run(supabase.rpc('admin_supprimer_defi', { p_id: x.id }), setMl, 'Défi supprimé.')}>Supprimer</button></div>)}<Msg m={ml} /></>)
 }
 function AdminLogin() {
   const [e, setE] = useState(''), [p, setP] = useState(''), [m, setM] = useState('')
