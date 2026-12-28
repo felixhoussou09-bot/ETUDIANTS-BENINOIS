@@ -41,3 +41,5 @@ Design choisi pour chaque publicité : coller aussi supabase/schema16.sql dans S
 Numéro WhatsApp des publicités et partenaires : coller aussi supabase/schema17.sql dans SQL Editor et cliquer Run.
 
 Quiz et ligue : coller supabase/schema18.sql dans SQL Editor et cliquer Run.
+
+Modifier le quiz : coller supabase/schema19.sql dans SQL Editor et cliquer Run.
