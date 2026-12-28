@@ -43,3 +43,9 @@ Numéro WhatsApp des publicités et partenaires : coller aussi supabase/schema17
 Quiz et ligue : coller supabase/schema18.sql dans SQL Editor et cliquer Run.
 
 Modifier le quiz : coller supabase/schema19.sql dans SQL Editor et cliquer Run.
+
+Points conservés après suppression d'une question : coller supabase/schema20.sql dans SQL Editor et cliquer Run.
+
+Code d'invitation unique par groupe : coller supabase/schema21.sql dans SQL Editor et cliquer Run.
+
+Entrée en salle sans code : coller supabase/schema22.sql dans SQL Editor et cliquer Run.

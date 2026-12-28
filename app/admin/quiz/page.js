@@ -12,7 +12,7 @@ export default function AdminQuiz() {
     if (data) { setId(data.id); setT(data.titre); setQ(data.questions) }
   }
   useEffect(() => { charger() }, [])
-  const retirer = i => { if (window.confirm('Supprimer cette question ? Les points gagnés sur elle seront perdus.')) setQ(qs.filter((_, k) => k !== i)) }
+  const retirer = i => { if (window.confirm('Supprimer cette question ? Les points déjà gagnés seront conservés.')) setQ(qs.filter((_, k) => k !== i)) }
   const maj = (i, v) => setQ(qs.map((q, k) => k === i ? { ...q, ...v } : q))
   async function go(e) {
     e.preventDefault()

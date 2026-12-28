@@ -6,9 +6,9 @@ import { upload, uploadAudio, fileUrl } from '../../../lib/img'
 const Pj = ({ p }) => !p ? null : /\.(webm|m4a)$/.test(p) ? <audio controls src={fileUrl(supabase, p)} style={{ width: '100%', marginTop: 8 }} /> : p.endsWith('.pdf') ? <p><a href={fileUrl(supabase, p)} target="_blank">Ouvrir le PDF</a></p> : <img className="pj" src={fileUrl(supabase, p)} alt="" />
 export default function Seance() {
   const [q, setQ] = useState(null), [st, setSt] = useState(null), [msg, setMsg] = useState(''), [now, setNow] = useState(Date.now())
-  const [ex, setEx] = useState(''), [code, setCode] = useState(''), [txt, setTxt] = useState(''), [aut, setAut] = useState(''), [file, setFile] = useState(null), [rec, setRec] = useState(null), [audio, setAudio] = useState(null)
+  const [ex, setEx] = useState(''), [txt, setTxt] = useState(''), [aut, setAut] = useState(''), [file, setFile] = useState(null), [rec, setRec] = useState(null), [audio, setAudio] = useState(null)
   const call = async (fn, args) => { const { data, error } = await supabase.rpc(fn, args); setMsg(error ? fr(error.message) : ''); return error ? null : (data ?? true) }
-  useEffect(() => { const p = new URLSearchParams(location.search); setQ({ id: p.get('id'), groupe: p.get('groupe') }); setCode(p.get('code') || '') }, [])
+  useEffect(() => { const p = new URLSearchParams(location.search); setQ({ id: p.get('id'), groupe: p.get('groupe') }) }, [])
   const refresh = useCallback(async () => { if (q?.id) { const { data } = await supabase.rpc('seance_state', { p_id: q.id }); if (data) setSt(data) } }, [q])
   useEffect(() => { refresh(); const a = setInterval(refresh, 3000), b = setInterval(() => setNow(Date.now()), 1000); return () => { clearInterval(a); clearInterval(b) } }, [refresh])
   const s = st?.s, left = s ? Math.max(0, 180 - Math.floor((now - new Date(s.turn_started)) / 1000)) : 0
@@ -50,15 +50,14 @@ export default function Seance() {
     <label>Fichier ou photo de l’exercice (photo réduite automatiquement à 255 Ko, PDF jusqu’à 2 Mo)</label>
     <input type="file" accept="image/*,application/pdf" onChange={e => setFile(e.target.files[0] || null)} />
     <button>Ouvrir la salle</button><p className="err">{msg}</p></form>)
-  if (!q.id) return (<form onSubmit={async e => { e.preventDefault(); const id = await call('join_session', { p_code: code }); if (id) location.href = '/seance?id=' + id }}>
-    <h1>Entrer dans une salle</h1><label>Code de la salle</label><input value={code} onChange={e => setCode(e.target.value)} required /><button>Entrer</button><p className="err">{msg}</p></form>)
+  if (!q.id) return <><h1>Salle d’étude</h1><p>Pour entrer dans une salle, ouvrez <a href="/groupes">Mes groupes</a>.</p></>
   if (!st) return <p>Chargement…</p>
   const cur = st.questions[s.q_index - 1], mem = st.members, who = mem.find(m => m.id === s.queue?.[s.turn_index]), mine = who?.id === st.me
   const ans = cur ? st.answers.filter(a => a.q === cur.id) : [], yes = st.votes.filter(v => v.ok).length, myVote = st.votes.find(v => v.u === st.me)
   const Zone = ({ ph }) => (<><textarea rows={3} placeholder={ph} value={txt} onChange={e => setTxt(e.target.value)} />{Fi}<button className="alt" type="button" onClick={() => rec ? rec.stop() : record()}>{rec ? 'Arrêter l’enregistrement' : 'Message vocal (1 min max)'}</button>{audio && <small> Vocal prêt.</small>}</>)
   const Aut = (<><label>Proposition retenue de</label><select value={aut} onChange={e => setAut(e.target.value)}><option value="">Personne</option>{mem.map(m => <option key={m.id} value={m.id}>{m.nom}</option>)}</select></>)
   return (<><h1>{st.groupe}</h1><div className="card"><b>Exercice du jour</b><p>{s.exercice}</p><Pj p={s.fichier} /></div>
-    {s.status === 'attente' && (<div className="card"><p>Code de la salle : <b>{s.code}</b><br />Lien : {location.origin}/seance?code={s.code}</p>
+    {s.status === 'attente' && (<div className="card"><p>Les membres du groupe peuvent entrer depuis « Mes groupes ».</p>
       <p>Présents ({mem.length}) : {mem.map(m => m.nom).join(', ')}</p>{st.admin && <button onClick={() => act('start_session')}>Commencer</button>}</div>)}
     {s.status === 'live' && s.phase === 'question' && (st.admin ? (<div className="card"><label>Question {s.q_index + 1}</label>
       <textarea rows={3} value={txt} onChange={e => setTxt(e.target.value)} /><button onClick={() => act('post_question', { p_texte: txt })}>Poser la question</button>
@@ -71,7 +70,7 @@ export default function Seance() {
         {st.admin && !mine && <button className="alt" onClick={() => act('advance_turn')}>Passer le tour</button>}</>)}
       {s.phase === 'retient' && (st.admin ? (<div className="card"><label>On retient que…</label><textarea rows={3} value={txt} onChange={e => setTxt(e.target.value)} />{Aut}
         <button onClick={() => act('set_retient', { p_texte: txt, p_auteur: aut || null })}>Proposer au vote</button></div>) : <p>L’administrateur rédige ce que le groupe retient…</p>)}
-      {s.phase === 'vote' && (<><div className="card"><b>On retient que</b> {cur.retient}<p>Proposition de : <b>{mem.find(m => m.id === cur.auteur_id)?.nom || 'personne'}</b></p></div>
+      {s.phase === 'vote' && (<><div className="card"><b>On retient que</b> {cur.retient}<p>🏅 Point pour : <b>{mem.find(m => m.id === cur.auteur_id)?.nom || 'personne'}</b>{mem.length < 3 && ' — moins de 3 étudiants dans la salle : aucun point ne sera donné.'}</p></div>
         <button className="alt" onClick={() => act('vote', { p_ok: true })}>Oui{myVote?.ok === true ? ' ✓' : ''}</button>
         <button className="alt" onClick={() => act('vote', { p_ok: false })}>Pas encore{myVote?.ok === false ? ' ✓' : ''}</button><p>{yes}/{mem.length} Oui</p>
         {myVote?.ok === false && (<><Zone ph="Ce qui vous gêne" /><button className="alt" onClick={send}>Envoyer ma remarque</button></>)}
