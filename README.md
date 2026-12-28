@@ -49,3 +49,7 @@ Points conservés après suppression d'une question : coller supabase/schema20.s
 Code d'invitation unique par groupe : coller supabase/schema21.sql dans SQL Editor et cliquer Run.
 
 Entrée en salle sans code : coller supabase/schema22.sql dans SQL Editor et cliquer Run.
+
+Chrono du quiz en pause et points dans le profil : coller supabase/schema23.sql dans SQL Editor et cliquer Run.
+
+Points uniquement par le quiz : coller supabase/schema24.sql dans SQL Editor et cliquer Run.

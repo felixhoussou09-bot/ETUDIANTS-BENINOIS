@@ -15,9 +15,10 @@ export default function Profil() {
     })
   }, [])
   if (!b) return <p>Chargement…</p>
-  const max = Math.max(1, ...ch.map(c => c.pts)), T = [['⭐ Points', b.total], ['👥 Groupes', x.groupes], ['✅ Propositions retenues', x.propositions], ['🏫 Victoires université', x.victoires_univ], ['🏆 Victoires générales', x.victoires_gen]]
+  const max = Math.max(1, ...ch.map(c => c.pts)), T = [['⭐ Points', b.total], ['👥 Groupes', x.groupes], ['🏫 Victoires université', x.victoires_univ], ['🏆 Victoires générales', x.victoires_gen]]
   const B = [['Mérite', b.merite, '#0a7a4b'], ['Or', b.or, '#e0a800'], ['Argent', b.argent, '#7d8794'], ['Bronze', b.bronze, '#b5651d']]
-  const tot = ob.reduce((s, o) => s + o.cible, 0), fait = ob.reduce((s, o) => s + Math.min(o.val, o.cible), 0), pct = tot ? Math.round(100 * fait / tot) : 0
+  const oq = ob.filter(o => !o.label.includes('propositions'))
+  const tot = oq.reduce((s, o) => s + o.cible, 0), fait = oq.reduce((s, o) => s + Math.min(o.val, o.cible), 0), pct = tot ? Math.round(100 * fait / tot) : 0
   return (<div className="dash"><aside className="side"><a href="/groupes">Mes groupes</a><a href="/rejoindre">Rejoindre</a><a href="/defis">Défis</a><a href="/classement">Classements</a><a href="/tableau-honneur">Tableau d’honneur</a>
       <button onClick={async () => { await supabase.auth.signOut(); location.href = '/' }}>Se déconnecter</button></aside>
     <section><div className="banner"><h1>Bonjour {nom.split(' ')[0]}</h1>{lieu && <p>{lieu}</p>}</div>
@@ -29,5 +30,5 @@ export default function Profil() {
       <div className="card" style={{ textAlign: 'center' }}><b>Objectifs de la semaine</b>
         <svg viewBox="0 0 120 120" width="130"><circle cx="60" cy="60" r="48" fill="none" stroke="var(--soft)" strokeWidth="12" /><circle cx="60" cy="60" r="48" fill="none" stroke="#0a7a4b" strokeWidth="12" strokeLinecap="round" strokeDasharray={`${3.016 * pct} 302`} transform="rotate(-90 60 60)" /><text x="60" y="67" textAnchor="middle" fontSize="22" fontWeight="700" fill="currentColor">{pct}%</text></svg></div></div>
       <h2>Mes badges (par campus)</h2><div className="tiles">{B.map(([l, v, c]) => <div className="tile" key={l} style={{ borderTop: '5px solid ' + c }}><b>{v}</b><span>{l}</span></div>)}</div>
-      {ob.map((o, i) => <div className="card" key={i}>{o.label} : {Math.min(o.val, o.cible)}/{o.cible}{o.val >= o.cible ? ' ✓' : ''}<div className="bar2"><i style={{ width: Math.min(100, 100 * o.val / o.cible) + '%' }} /></div></div>)}</section></div>)
+      {ob.filter(o => !o.label.includes('propositions')).map((o, i) => <div className="card" key={i}>{o.label} : {Math.min(o.val, o.cible)}/{o.cible}{o.val >= o.cible ? ' ✓' : ''}<div className="bar2"><i style={{ width: Math.min(100, 100 * o.val / o.cible) + '%' }} /></div></div>)}</section></div>)
 }

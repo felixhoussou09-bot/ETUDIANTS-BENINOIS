@@ -10,7 +10,9 @@ export default function Quiz() {
   const next = async () => { const d = await rpc('quiz_suivante'); if (d === undefined) return; setQ(d); if (d) setT(d.reste); else { setM(x => x + ' Quiz terminé.'); etat() } }
   const rep = async i => { const id = q.id; setQ(null); const g = await rpc('quiz_repondre', { p_id: id, p_choix: i }); if (g !== undefined) { setM(g ? '+' + g + ' points !' : 'Pas de point.'); next() } }
   useEffect(() => { etat() }, [])
-  useEffect(() => { if (!q) return; const x = setTimeout(() => t > 0 ? setT(t - 1) : rep(-1), 1000); return () => clearTimeout(x) }, [q, t])
+  // Le chrono ne tourne que lorsque la page est affichée
+  useEffect(() => { if (!q) return; const x = setTimeout(() => { if (document.hidden) return; if (t > 0) { supabase.rpc('quiz_tic', { p_id: q.id }).then(() => {}); setT(t - 1) } else rep(-1) }, 1000); return () => clearTimeout(x) }, [q, t])
+  useEffect(() => { if (!q) return; const retour = () => { if (!document.hidden) next() }; document.addEventListener('visibilitychange', retour); return () => document.removeEventListener('visibilitychange', retour) }, [q])
   if (!e) return <p>{m || 'Chargement…'}</p>
   const i = e.classement.findIndex(x => x.id === e.moi), c = e.classement
   return (<><h2>Ligue de la semaine</h2><p>Ta division : <b>{D[e.division]}</b></p><p>{m}</p>

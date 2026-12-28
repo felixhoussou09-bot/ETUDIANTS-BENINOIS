@@ -70,7 +70,7 @@ export default function Seance() {
         {st.admin && !mine && <button className="alt" onClick={() => act('advance_turn')}>Passer le tour</button>}</>)}
       {s.phase === 'retient' && (st.admin ? (<div className="card"><label>On retient que…</label><textarea rows={3} value={txt} onChange={e => setTxt(e.target.value)} />{Aut}
         <button onClick={() => act('set_retient', { p_texte: txt, p_auteur: aut || null })}>Proposer au vote</button></div>) : <p>L’administrateur rédige ce que le groupe retient…</p>)}
-      {s.phase === 'vote' && (<><div className="card"><b>On retient que</b> {cur.retient}<p>🏅 Point pour : <b>{mem.find(m => m.id === cur.auteur_id)?.nom || 'personne'}</b>{mem.length < 3 && ' — moins de 3 étudiants dans la salle : aucun point ne sera donné.'}</p></div>
+      {s.phase === 'vote' && (<><div className="card"><b>On retient que</b> {cur.retient}<p>Proposition de : <b>{mem.find(m => m.id === cur.auteur_id)?.nom || 'personne'}</b></p></div>
         <button className="alt" onClick={() => act('vote', { p_ok: true })}>Oui{myVote?.ok === true ? ' ✓' : ''}</button>
         <button className="alt" onClick={() => act('vote', { p_ok: false })}>Pas encore{myVote?.ok === false ? ' ✓' : ''}</button><p>{yes}/{mem.length} Oui</p>
         {myVote?.ok === false && (<><Zone ph="Ce qui vous gêne" /><button className="alt" onClick={send}>Envoyer ma remarque</button></>)}
