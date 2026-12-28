@@ -43,7 +43,7 @@ function Pubs() {
   const TA = (o, set, k) => <textarea rows={3} value={o[k]} onChange={e => set({ ...o, [k]: e.target.value })} />
   const go = id => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
   const resetA = () => { setAd(E1); setFa(null); setEa(null); setK(k + 1) }, resetP = () => { setPa(E2); setFp(null); setEp(null); setK(k + 1) }
-  return (<><h2>Publicités</h2>
+  return (<><p><a href="/admin/quiz">📝 Créer le quiz de la semaine</a></p><h2>Publicités</h2>
     <form id="form-pub" onSubmit={e => { e.preventDefault(); run(async () => { const b = { titre: a.titre, description: a.description, lien: a.lien }
       if (ea) return supabase.from('ads').update({ ...b, whatsapp: a.whatsapp || null, design: a.design || null, ...(fa ? { image: await up(fa) } : {}) }).eq('id', ea)
       return supabase.from('ads').insert({ ...b, ...(a.design ? { design: a.design } : {}), ...(a.whatsapp ? { whatsapp: a.whatsapp } : {}), image: await up(fa) }) }, setMa, ea ? 'Publicité modifiée.' : 'Publicité ajoutée. Elle s’affiche sur l’accueil.', resetA) }}>

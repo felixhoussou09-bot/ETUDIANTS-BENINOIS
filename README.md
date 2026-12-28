@@ -39,3 +39,5 @@ schema14.sql permet maintenant de changer d'université, d'établissement, de ni
 Design choisi pour chaque publicité : coller aussi supabase/schema16.sql dans SQL Editor et cliquer Run.
 
 Numéro WhatsApp des publicités et partenaires : coller aussi supabase/schema17.sql dans SQL Editor et cliquer Run.
+
+Quiz et ligue : coller supabase/schema18.sql dans SQL Editor et cliquer Run.
